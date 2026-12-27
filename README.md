@@ -12,6 +12,7 @@ Demo: [GitHub Pages](https://trtshen.github.io/screen-tester/). Local changes re
 - Click the test surface or use Left/Right to navigate; buttons and editable controls do not advance the pattern accidentally.
 - F or Fullscreen toggles fullscreen. Failures appear in the control panel.
 - G/Grid and C/Crosshair toggle overlays with visible pressed state.
+- R or Frame cycles through 4:3, 16:9, 21:9 and off. The centered outline fits the largest rectangle of that ratio in the viewport. It stays on while you navigate and resizes with the window.
 - Help shows instructions and the selected pattern is labeled.
 - Flicker requires an explicit Start animation action. Reduced-motion preferences prevent automatic motion tests, with deliberate start still available.
 - Stop animation or Escape ends animation. Fullscreen exit and hiding the page also stop it; returning does not restart it automatically.

@@ -122,10 +122,17 @@ async function toggleFullscreen(exitOnly = false) {
   await method.call(target);
 }
 
+const FRAMES = [
+  { label: 'off', ratio: null },
+  { label: '4:3', ratio: 4 / 3 },
+  { label: '16:9', ratio: 16 / 9 },
+  { label: '21:9', ratio: 21 / 9 }
+];
+
 class ScreenTester extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { patternIndex: 0, running: false, fullscreen: isFullscreen(), grid: false, crosshair: false, controlsVisible: true, help: false, error: '' };
+    this.state = { patternIndex: 0, running: false, fullscreen: isFullscreen(), grid: false, crosshair: false, frameIndex: 0, controlsVisible: true, help: false, error: '' };
     this.hideTimer = null;
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.onClick = this.onClick.bind(this);
@@ -196,10 +203,12 @@ class ScreenTester extends React.Component {
       case 'f': event.preventDefault(); this.fullscreen(); break;
       case 'g': event.preventDefault(); this.toggleOverlay('grid'); break;
       case 'c': event.preventDefault(); this.toggleOverlay('crosshair'); break;
+      case 'r': event.preventDefault(); this.cycleFrame(); break;
       case 'escape': this.stop(); this.fullscreen(true); break;
       default: break;
     }
   }
+  cycleFrame() { this.setState(previous => ({ frameIndex: (previous.frameIndex + 1) % FRAMES.length })); }
   toggleOverlay(name) { this.setState(previous => ({ [name]: !previous[name] })); }
   async fullscreen(exitOnly = false) {
     try { await toggleFullscreen(exitOnly); }
@@ -222,7 +231,9 @@ class ScreenTester extends React.Component {
   }
   render() {
     const pattern = this.selected();
+    const frame = FRAMES[this.state.frameIndex];
     return <div className="test" data-pattern={pattern.id}>
+      {frame.ratio && <div className="aspect-frame" aria-hidden="true" style={{'--frame-ratio': frame.ratio}} />}
       <div className={'controls ' + (this.state.controlsVisible ? 'visible-button' : 'hidden-button')} onFocus={this.showControls}>
         <p aria-live="polite">{pattern.name} ({this.state.patternIndex + 1}/{PATTERNS.length})</p>
         <button className="custom-button" onClick={() => this.navigate(-1)}>Previous</button>
@@ -230,12 +241,13 @@ class ScreenTester extends React.Component {
         <button className="custom-button" onClick={() => this.fullscreen()}>{this.state.fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
         <button className="custom-button" aria-pressed={this.state.grid} onClick={() => this.toggleOverlay('grid')}>Grid</button>
         <button className="custom-button" aria-pressed={this.state.crosshair} onClick={() => this.toggleOverlay('crosshair')}>Crosshair</button>
+        <button className="custom-button" aria-keyshortcuts="R" onClick={() => this.cycleFrame()}>Frame {frame.label}</button>
         <button className="custom-button" aria-expanded={this.state.help} aria-controls="help" onClick={() => this.setState(previous => ({help: !previous.help}))}>Help</button>
         {pattern.type === 'animation' && !this.state.running && <div>
           {pattern.flicker && <p>This test flashes rapidly. Start only when you are ready. Stop or Escape ends it.</p>}
           <button className="custom-button" onClick={() => { if (!document.hidden) this.setState({running: true}); }}>Start animation</button>
         </div>}
-        {this.state.help && <p id="help">Click the test surface or use Left/Right to navigate. F: fullscreen. G: grid. C: crosshair. Escape: stop animation and exit fullscreen. These patterns support visual inspection, not calibrated measurements.</p>}
+        {this.state.help && <p id="help">Click the test surface or use Left/Right to navigate. F: fullscreen. G: grid. C: crosshair. R cycles 4:3, 16:9, 21:9 and off. Escape: stop animation and exit fullscreen. These patterns support visual inspection, not calibrated measurements.</p>}
         {this.state.error && <p role="alert">{this.state.error}</p>}
       </div>
       {this.state.running && <button className="custom-button stop-button" onClick={() => this.stop()}>Stop animation</button>}
