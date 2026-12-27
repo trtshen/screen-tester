@@ -232,3 +232,30 @@ test('keyboard activation of controls does not also advance the surface', async 
   expect(document.body).toHaveClass('show-grid');
   expect(document.querySelector('.test')).toHaveAttribute('data-pattern', 'flicker-fast');
 });
+
+test('frame button and R cycle aspect ratios independently of the current pattern', () => {
+  const { unmount } = render(<ScreenTester />);
+  const frame = () => document.querySelector('.aspect-frame');
+  expect(frame()).toBeNull();
+  fireEvent.click(screen.getByRole('button', {name: 'Frame off'}));
+  expect(screen.getByRole('button', {name: 'Frame 4:3'})).toBeInTheDocument();
+  expect(frame()).toHaveAttribute('aria-hidden', 'true');
+  expect(frame().style.getPropertyValue('--frame-ratio')).toBe(String(4 / 3));
+  expect(document.querySelector('.test')).toHaveAttribute('data-pattern', 'red');
+  key('r');
+  key('ArrowRight');
+  key('g');
+  key('c');
+  expect(screen.getByRole('button', {name: 'Frame 16:9'})).toBeInTheDocument();
+  expect(frame().style.getPropertyValue('--frame-ratio')).toBe(String(16 / 9));
+  expect(document.body).toHaveClass('show-grid', 'show-crosshair');
+  expect(document.querySelector('.test')).toHaveAttribute('data-pattern', 'green');
+  key('R');
+  expect(screen.getByRole('button', {name: 'Frame 21:9'})).toBeInTheDocument();
+  expect(frame().style.getPropertyValue('--frame-ratio')).toBe(String(21 / 9));
+  key('r');
+  expect(frame()).toBeNull();
+  key('r');
+  unmount();
+  expect(frame()).toBeNull();
+});
